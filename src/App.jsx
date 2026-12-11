@@ -1,5 +1,5 @@
-
-import { useMemo, useState } from "react";
+﻿
+import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   ShoppingBag,
@@ -30,7 +30,7 @@ const initialProducts = [
     reviews: 124,
     tag: "Bestseller",
     color: "#e9ded0",
-    emoji: "☕",
+    emoji: "â˜•",
     description: "A comfortable everyday ceramic mug with a clean, timeless finish."
   },
   {
@@ -43,7 +43,7 @@ const initialProducts = [
     reviews: 86,
     tag: "Popular",
     color: "#e6e8df",
-    emoji: "💡",
+    emoji: "ðŸ’¡",
     description: "A warm, minimal lamp to make your workspace feel calmer."
   },
   {
@@ -56,7 +56,7 @@ const initialProducts = [
     reviews: 203,
     tag: "Trending",
     color: "#e9e1d5",
-    emoji: "👜",
+    emoji: "ðŸ‘œ",
     description: "A reusable everyday tote with room for all your essentials."
   },
   {
@@ -69,7 +69,7 @@ const initialProducts = [
     reviews: 67,
     tag: "New",
     color: "#e4e5e8",
-    emoji: "⌚",
+    emoji: "âŒš",
     description: "A versatile watch designed for everyday wear."
   },
   {
@@ -82,7 +82,7 @@ const initialProducts = [
     reviews: 152,
     tag: "Bestseller",
     color: "#e2e9df",
-    emoji: "🌿",
+    emoji: "ðŸŒ¿",
     description: "A simple self-care set for a refreshing daily routine."
   },
   {
@@ -95,7 +95,7 @@ const initialProducts = [
     reviews: 48,
     tag: "Limited",
     color: "#eee3df",
-    emoji: "🛋️",
+    emoji: "ðŸ›‹ï¸",
     description: "A soft-textured cushion that adds comfort to your space."
   },
   {
@@ -108,7 +108,7 @@ const initialProducts = [
     reviews: 311,
     tag: "Popular",
     color: "#e2e5ea",
-    emoji: "🎧",
+    emoji: "ðŸŽ§",
     description: "Compact wireless audio for work, travel and everyday listening."
   },
   {
@@ -121,7 +121,7 @@ const initialProducts = [
     reviews: 98,
     tag: "Eco pick",
     color: "#dfe9e7",
-    emoji: "🧴",
+    emoji: "ðŸ§´",
     description: "A reusable bottle to keep hydration close throughout the day."
   }
 ];
@@ -134,7 +134,51 @@ const money = (n) =>
   }).format(n);
 
 export default function App() {
-  const [products] = useState(initialProducts);
+  const [products, setProducts] = useState(initialProducts);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch("https://fakestoreapi.com/products")
+      .then((response) => {
+        if (!response.ok) throw new Error("Could not load products");
+        return response.json();
+      })
+      .then((data) => {
+        const mapped = data.map((item) => {
+          const categoryMap = {
+            electronics: "Tech",
+            jewelery: "Accessories",
+            "men's clothing": "Men's Clothing",
+            "women's clothing": "Women's Clothing"
+          };
+
+          return {
+            id: item.id,
+            name: item.title,
+            category: categoryMap[item.category] || "Lifestyle",
+            price: Math.round(item.price * 85),
+            oldPrice: null,
+            rating: item.rating?.rate || 0,
+            reviews: item.rating?.count || 0,
+            tag: "API product",
+            color: "#e9e1d5",
+            emoji: "🛍️",
+            image: item.image,
+            description: item.description
+          };
+        });
+
+        if (active) setProducts(mapped);
+      })
+      .catch((error) => {
+        console.error("Product API error:", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [cart, setCart] = useState(() => {
     try {
@@ -231,7 +275,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <div className="announcement">
-        Thoughtfully selected essentials · Independent stores, one simple experience
+        Thoughtfully selected essentials Â· Independent stores, one simple experience
       </div>
 
       <header className="header">
@@ -342,7 +386,7 @@ export default function App() {
             </a>
 
             <div className="hero-proof">
-              <span>★★★★★</span> Loved for the little details
+              <span>â˜…â˜…â˜…â˜…â˜…</span> Loved for the little details
             </div>
           </div>
 
@@ -352,16 +396,16 @@ export default function App() {
 
             <div className="hero-card card-back">
               <span>THE EVERYDAY EDIT</span>
-              <div>✳</div>
+              <div>âœ³</div>
             </div>
 
             <div className="hero-product">
-              <div className="hero-product-emoji">🪴</div>
+              <div className="hero-product-emoji">ðŸª´</div>
               <span>Small things. Better days.</span>
             </div>
 
             <div className="floating-note">
-              <span>✦</span> Curated with care
+              <span>âœ¦</span> Curated with care
             </div>
 
             <div className="hero-sticker">
@@ -453,7 +497,7 @@ export default function App() {
                       aria-label={`View ${p.name}`}
                     >
                       <span className="product-tag">{p.tag}</span>
-                      <span className="product-emoji">{p.emoji}</span>
+                      <span className="product-emoji">{p.image ? <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : p.emoji}</span>
                       <span className="quick-view">
                         Quick view <ArrowRight size={14} />
                       </span>
@@ -480,13 +524,13 @@ export default function App() {
                     </button>
 
                     <div className="rating">
-                      ★ <b>{p.rating}</b> <span>({p.reviews})</span>
+                      â˜… <b>{p.rating}</b> <span>({p.reviews})</span>
                     </div>
 
                     <div className="product-bottom">
                       <div>
                         <b>{money(p.price)}</b>
-                        <del>{money(p.oldPrice)}</del>
+                        {p.oldPrice && <del>{money(p.oldPrice)}</del>}
                       </div>
 
                       <button
@@ -530,7 +574,7 @@ export default function App() {
             <p>Discover your next everyday favourite with StoreEase.</p>
           </div>
 
-          <div className="banner-symbol">✳</div>
+          <div className="banner-symbol">âœ³</div>
         </section>
       </main>
 
@@ -545,7 +589,7 @@ export default function App() {
           </span>
         </a>
 
-        <span>© 2026 StoreEase. Demo storefront.</span>
+        <span>Â© 2026 StoreEase. Demo storefront.</span>
         <span>Designed for simpler shopping.</span>
       </footer>
 
@@ -576,7 +620,7 @@ export default function App() {
 
             {checkoutDone ? (
               <div className="checkout-success">
-                <div>✓</div>
+                <div>âœ“</div>
                 <h3>Order demo completed</h3>
                 <p>
                   This is a frontend demonstration. No real order or payment
@@ -656,7 +700,7 @@ export default function App() {
                   </button>
 
                   <p className="demo-note">
-                    Demo only · No payment will be collected
+                    Demo only Â· No payment will be collected
                   </p>
                 </div>
               </>
@@ -697,25 +741,25 @@ export default function App() {
               className="modal-art"
               style={{ background: selected.color }}
             >
-              {selected.emoji}
+              {selected.image ? <img src={selected.image} alt={selected.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : selected.emoji}
             </div>
 
             <div className="modal-info">
               <div className="eyebrow">
-                {selected.category} · {selected.tag}
+                {selected.category} Â· {selected.tag}
               </div>
 
               <h2>{selected.name}</h2>
 
               <div className="rating">
-                ★ <b>{selected.rating}</b>{" "}
+                â˜… <b>{selected.rating}</b>{" "}
                 <span>({selected.reviews} reviews)</span>
               </div>
 
               <p>{selected.description}</p>
 
               <div className="modal-price">
-                {money(selected.price)} <del>{money(selected.oldPrice)}</del>
+                {money(selected.price)} {selected.oldPrice && <del>{money(selected.oldPrice)}</del>}
               </div>
 
               <button
@@ -736,7 +780,8 @@ export default function App() {
         </div>
       )}
 
-      {toast && <div className="toast">✓ {toast}</div>}
+      {toast && <div className="toast">âœ“ {toast}</div>}
     </div>
   );
 }
+
